@@ -24,7 +24,7 @@ public sealed class TrayController : IDisposable
     private readonly IAutostartRegistration _autostart = PlatformServices.CreateAutostart();
     private readonly INotificationSender _notificationSender = PlatformServices.CreateNotificationSender();
     private readonly TrayIcon _trayIcon = new();
-    private readonly ItemsWindow _itemsWindow = new();
+    private readonly ItemsWindow _itemsWindow;
     private readonly DispatcherTimer _pollTimer = new();
     private readonly NotificationComposer _notifications;
     private readonly TrayIconUpdater _iconUpdater;
@@ -37,6 +37,7 @@ public sealed class TrayController : IDisposable
     public TrayController(IClassicDesktopStyleApplicationLifetime lifetime)
     {
         _lifetime = lifetime;
+        _itemsWindow = new ItemsWindow(_gitHub);
         _notifications = new NotificationComposer(_notificationSender);
         _iconUpdater = new TrayIconUpdater(_trayIcon, _itemsWindow, PlatformServices.CreatePanelTheme());
 

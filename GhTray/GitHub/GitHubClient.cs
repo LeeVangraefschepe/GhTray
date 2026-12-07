@@ -9,6 +9,8 @@ public sealed class GitHubClient
     private const string IssueFields = "number,title,url,updatedAt,repository,author";
     private const int SearchLimit = 100;
     private const int MaxParallelCheckLookups = 6;
+    private const string BranchPullRequestFields = "number,title,url,headRefName,baseRefName,isDraft,isCrossRepository,author";
+    private const int BranchPullRequestLimit = 300;
 
     private readonly ConcurrentDictionary<string, string> _baseBranches = new();
 
@@ -49,6 +51,21 @@ public sealed class GitHubClient
         {
             return false;
         }
+    }
+
+    public async Task<IReadOnlyList<BranchPullRequest>> GetOpenPullRequestBranchesAsync(string repository, CancellationToken cancellationToken = default)
+    {
+        var json = await GhCli.RunAsync(
+            ["pr", "list", "--repo", repository, "--state", "open", "--limit", BranchPullRequestLimit.ToString(), "--json", BranchPullRequestFields],
+            cancellationToken);
+        return BranchPullRequestParser.Parse(json);
+    }
+
+    /// <summary>Repositories the user recently pushed to or has access to, most recently pushed first.</summary>
+    public async Task<IReadOnlyList<string>> GetRecentRepositoriesAsync(CancellationToken cancellationToken = default)
+    {
+        var output = await GhCli.RunAsync(["api", "user/repos?sort=pushed&per_page=100", "--jq", ".[].full_name"], cancellationToken);
+        return output.Split('\n',StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
 
     private static Task<string> SearchAsync(string subject, string relationFlag, string fields, CancellationToken cancellationToken) =>

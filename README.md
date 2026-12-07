@@ -4,6 +4,7 @@ A tray app for Windows and Linux that watches GitHub for pull requests and issue
 
 - Lists open PRs assigned to you, PRs awaiting your review, and issues assigned to you
 - Shows CI check results per PR and lists failing checks on PRs assigned to you
+- Branches tab: pick a repository and a base branch to see how branches stack on each other, built from the repository's open PRs (each PR's head branch sits under its base branch)
 - Desktop notification for new assignments, updates and newly failing checks (your own pushes and comments are ignored)
 - Tray icon badge: red for unseen activity, yellow when fetching from GitHub fails
 - Optional start at login
